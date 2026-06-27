@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalentSprint | Scheduled Maintenance</title>
+
+<link rel="shortcut icon" href="assets/images/favicon.ico" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/metropolis.css">
+<link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+<style>
+  body {
+    font-family: 'Metropolis', sans-serif;
+    background: #f8f9fc;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .navbar {
+    background: #fff;
+    border-bottom: 1px solid #e9ecef;
+    padding: 12px 0;
+  }
+
+  .main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 120px 20px;
+  }
+
+  .card-box {
+    max-width: 700px;
+  }
+
+  h1 {
+    color: #d71920;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  p {
+    color: #555;
+    font-size: 18px;
+  }
+
+  #timer {
+    margin-top: 20px;
+    font-size: 34px;
+    font-weight: 700;
+    color: #d71920;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid #e9ecef;
+    background: #fff;
+  }
+</style>
+
+</head>
+<body>
+
+<header>
+  <nav class="navbar fixed-top">
+    <div class="container">
+        <img src="assets/images/ts-accenture.webp"
+             alt="TalentSprint Logo"
+             height="80">
+    </div>
+  </nav>
+</header>
+
+<main class="main">
+  <div class="card-box">
+    <h1 id="main-heading">We'll Be Back Soon!</h1>
+
+    <p id="main-message">
+      Our website is currently undergoing scheduled maintenance to improve your experience.
+    </p>
+
+    <p><strong>Estimated time remaining:</strong></p>
+
+    <div id="timer">Calculating...</div>
+  </div>
+</main>
+
+<footer class="footer">
+  &copy; <span id="year"></span> TalentSprint
+</footer>
+
+<script src="assets/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script>
+  // Apply config values
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  if (typeof MAINTENANCE_CONFIG !== "undefined") {
+    if (MAINTENANCE_CONFIG.heading) {
+      document.getElementById("main-heading").textContent = MAINTENANCE_CONFIG.heading;
+    }
+    if (MAINTENANCE_CONFIG.message) {
+      document.getElementById("main-message").textContent = MAINTENANCE_CONFIG.message;
+    }
+    if (MAINTENANCE_CONFIG.title) {
+      document.title = MAINTENANCE_CONFIG.title;
+    }
+  }
+
+  // Countdown timer
+  const endDateStr = (typeof MAINTENANCE_CONFIG !== "undefined" && MAINTENANCE_CONFIG.endDate)
+    ? MAINTENANCE_CONFIG.endDate
+    : "2026-09-28T23:00:00";
+
+  const maintenanceEnd = new Date(endDateStr).getTime();
+  const timer = document.getElementById("timer");
+
+  function updateTimer() {
+    const now = Date.now();
+    const diff = maintenanceEnd - now;
+
+    if (diff <= 0) {
+      timer.innerHTML = "&#10003; We're back online!";
+      clearInterval(interval);
+      return;
+    }
+
+    const days    = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    timer.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+  }
+
+  updateTimer();
+  const interval = setInterval(updateTimer, 1000);
+</script>
+
+</body>
+</html>

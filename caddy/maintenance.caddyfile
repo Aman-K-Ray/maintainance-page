@@ -1,0 +1,47 @@
+# =============================================================================
+# TalentSprint Maintenance Page — Caddy snippet
+# Import this into your existing Caddyfile site block:
+#
+#   yourdomain.com {
+#       import /var/www/maintenance-page/caddy/maintenance.caddyfile
+#       # ... rest of your config
+#   }
+#
+# To ACTIVATE: uncomment the "rewrite * /index.html" line and reload caddy.
+# To DEACTIVATE: re-comment it and reload.
+# =============================================================================
+
+# ⚠ Set this to the absolute path of the maintenance-page project folder
+root * /var/www/maintenance-page
+
+# ── ACTIVATE MAINTENANCE (uncomment to enable) ────────────────────────────────
+# rewrite * /index.html
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Static asset cache headers
+@static {
+    path *.css *.js *.woff *.woff2 *.svg *.ico *.webp *.png *.jpg *.gif
+}
+header @static Cache-Control "public, max-age=3600"
+
+file_server
+
+# Logging — fields mirror the nginx maintenance log_format:
+#   $remote_addr - $host "$request" $status $body_bytes_sent "$http_referer" "$http_user_agent"
+log {
+    output file /var/log/caddy/maintenance.log
+    format filter {
+        wrap console
+        fields {
+            request>remote_ip  ip
+            request>host       string
+            request>method     string
+            request>uri        string
+            request>proto      string
+            status             int
+            size               int
+            request>headers>Referer    string
+            request>headers>User-Agent string
+        }
+    }
+}
