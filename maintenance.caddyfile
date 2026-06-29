@@ -1,0 +1,34 @@
+# ─────────────────────────────────────────────────────
+# TalentSprint Maintenance Page — Caddy snippet
+#
+# OPTION A: Import into an existing Caddyfile site block:
+#
+#   yourdomain.com {
+#       import /home/edx/.local/share/tutor/env/apps/caddy/maintainance-page/maintenance.caddyfile
+#       # ... rest of your config
+#   }
+#
+# OPTION B: Standalone block (see maintenance-standalone.caddyfile)
+# ─────────────────────────────────────────────────────
+
+root * /etc/caddy/maintainance-page
+@assets {
+    path /assets/*
+}
+
+handle @assets {
+    file_server
+}
+# ── ACTIVATE MAINTENANCE (uncomment to enable) ───────
+handle_path /* {
+    rewrite * /index.html
+    file_server
+}
+# ─────────────────────────────────────────────────────
+
+@static {
+    path *.css *.js *.woff *.woff2 *.svg *.ico *.webp *.png *.jpg *.gif
+}
+header @static Cache-Control "public, max-age=3600"
+# Logging — mirrors nginx maintenance log_format fields:
+#   remote_addr - host "method uri proto" status size "referer" "user-agent"

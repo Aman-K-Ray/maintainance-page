@@ -13,7 +13,7 @@
  */
 
 var MAINTENANCE_CONFIG = {
-  endDate : "2026-06-28T00:00:00",
+  endDate : "2026-06-29T14:00:00",
   heading : "We'll Be Back Soon!",
   message : "Our website is currently undergoing scheduled maintenance to improve your experience.",
   title   : "TalentSprint | Scheduled Maintenance"

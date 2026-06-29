@@ -1,0 +1,44 @@
+# ─────────────────────────────────────────────────────
+# TalentSprint — standalone Caddy maintenance Caddyfile
+#
+# Usage:
+#   caddy run --config /home/edx/.local/share/tutor/env/apps/caddy/maintainance-page/maintenance-standalone.caddyfile
+#
+# Or copy/merge into your existing Caddyfile.
+# ─────────────────────────────────────────────────────
+:80 {
+    root * /home/edx/.local/share/tutor/env/apps/caddy/maintainance-page
+
+    # Serve maintenance page for every request
+    @notStatic {
+        not path *.css *.js *.woff *.woff2 *.svg *.ico *.webp *.png *.jpg *.gif
+    }
+    rewrite @notStatic /index.html
+
+    @static {
+        path *.css *.js *.woff *.woff2 *.svg *.ico *.webp *.png *.jpg *.gif
+    }
+    header @static Cache-Control "public, max-age=3600"
+
+    file_server
+
+    # Logging — mirrors nginx maintenance log_format fields:
+    #   remote_addr - host "method uri proto" status size "referer" "user-agent"
+    log {
+        output file /var/log/caddy/maintenance.log
+        format filter {
+            wrap console
+            fields {
+                request>remote_ip  ip
+                request>host       string
+                request>method     string
+                request>uri        string
+                request>proto      string
+                status             int
+                size               int
+                request>headers>Referer    string
+                request>headers>User-Agent string
+            }
+        }
+    }
+}
