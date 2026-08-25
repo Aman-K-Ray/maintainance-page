@@ -106,52 +106,36 @@ LOGFMT
 
   info "Writing nginx snippet → $SNIPPET_FILE"
   cat > "$SNIPPET_FILE" << NGINXSNIPPET
-# ─────────────────────────────────────────────────────
 # TalentSprint Maintenance Page — nginx snippet
-# Include this in your server block:
-#
-#   include snippets/maintenance.conf;
-#
-# The 'maintenance' log_format is defined in:
-#   /etc/nginx/conf.d/maintenance_log_format.conf
-#
-# To enable:   uncomment the \$maintenance block below
-# To disable:  re-comment it and reload nginx
-# ─────────────────────────────────────────────────────
 
-# ── ACTIVATE MAINTENANCE (uncomment to enable) ───────
-# set \$maintenance 1;
-#
-# if (\$maintenance = 1) {
-#     return 503;
-# }
-# ─────────────────────────────────────────────────────
+# Default: maintenance on
+set $maintenance 1;
+
+# Exempt static assets — flip flag to 0 so they bypass the 503
+if ($request_uri ~* \.(css|js|woff2?|svg|ico|webp|png|jpg|gif)$) {
+    set $maintenance 0;
+}
+
+if ($maintenance = 1) {
+    return 503;
+}
 
 error_page 503 @maintenance;
 
 location @maintenance {
-    root ${WEB_ROOT};
-    rewrite ^.*\$ /index.html break;
-
-    # allow sub-resources to load without redirect loop
-    location ~* \.(css|js|woff2?|svg|ico|webp|png|jpg|gif)\$ {
-        root ${WEB_ROOT};
-        try_files \$uri =404;
-        expires 1h;
-        add_header Cache-Control "public";
-    }
+    root /var/www/maintainance-page;
+    rewrite ^.*$ /index.html break;
 }
 
-# Serve static assets without the maintenance redirect
-location ~* \.(css|js|woff2?|svg|ico|webp|png|jpg|gif)\$ {
-    root ${WEB_ROOT};
-    try_files \$uri =404;
+location ^~ /assets/ {
+    alias /var/www/maintainance-page/assets/;
     expires 1h;
     add_header Cache-Control "public";
 }
 
 access_log /var/log/nginx/maintenance_access.log maintenance;
 error_log  /var/log/nginx/maintenance_error.log warn;
+
 NGINXSNIPPET
 
   ok "Snippet written to $SNIPPET_FILE"
