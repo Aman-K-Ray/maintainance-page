@@ -105,7 +105,8 @@ LOGFMT
   ok "Log format written to $LOG_FORMAT_FILE"
 
   info "Writing nginx snippet → $SNIPPET_FILE"
-  cat > "$SNIPPET_FILE" << NGINXSNIPPET
+    info "Writing nginx snippet → $SNIPPET_FILE"
+  cat > "$SNIPPET_FILE" << 'NGINXSNIPPET'
 # TalentSprint Maintenance Page — nginx snippet
 
 # Default: maintenance on
@@ -123,18 +124,18 @@ if ($maintenance = 1) {
 error_page 503 @maintenance;
 
 location @maintenance {
-    root /var/www/maintainance-page;
+    root /var/www/maintenance-page;
     rewrite ^.*$ /index.html break;
 }
 
 location ^~ /assets/ {
-    alias /var/www/maintainance-page/assets/;
+    alias /var/www/maintenance-page/assets/;
     expires 1h;
     add_header Cache-Control "public";
 }
 
 access_log /var/log/nginx/maintenance_access.log maintenance;
-error_log  /var/log/nginx/maintenance_error.log warn;
+error_log /var/log/nginx/maintenance_error.log warn;
 
 NGINXSNIPPET
 
